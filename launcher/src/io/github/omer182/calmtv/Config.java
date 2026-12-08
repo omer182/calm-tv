@@ -69,9 +69,8 @@ final class Config {
     /** Published iCalendar link (webcal:// or https://) for the agenda on Home; empty hides it. */
     String calendarUrl = "";
 
-    /** Days the pill reminder shows on Home (top of the agenda); empty means off. */
+    /** Days a pill icon shows next to the date on Home; empty means off. */
     final Set<DayOfWeek> pillDays = EnumSet.noneOf(DayOfWeek.class);
-    String pillText = "Take your pill";
 
     /** Package names for the first-run dock, before the user rearranges it. */
     final List<String> dock = new ArrayList<>();
@@ -158,7 +157,6 @@ final class Config {
             if (cal != null) c.calendarUrl = cal.optString("url", "").trim();
             JSONObject pill = j.optJSONObject("pill");
             if (pill != null && pill.optBoolean("enabled", true)) {
-                c.pillText = pill.optString("text", c.pillText);
                 JSONArray days = pill.optJSONArray("days");
                 for (int i = 0; days != null && i < days.length(); i++) {
                     String d = days.optString(i, "").trim().toLowerCase(Locale.ROOT);

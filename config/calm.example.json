@@ -29,7 +29,7 @@
 
   "calendar": { "url": "" },
 
-  "pill": { "days": ["sun", "tue", "thu"], "text": "Take your pill" },
+  "pill": { "days": ["sun", "tue", "thu"] },
 
   "dock": [
     "com.netflix.ninja",
