@@ -8,12 +8,17 @@ import org.json.JSONObject;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 /**
  * Everything personal about a household, read from calm.json in the app's external files dir:
@@ -63,6 +68,10 @@ final class Config {
 
     /** Published iCalendar link (webcal:// or https://) for the agenda on Home; empty hides it. */
     String calendarUrl = "";
+
+    /** Days the pill reminder shows on Home (top of the agenda); empty means off. */
+    final Set<DayOfWeek> pillDays = EnumSet.noneOf(DayOfWeek.class);
+    String pillText = "Take your pill";
 
     /** Package names for the first-run dock, before the user rearranges it. */
     final List<String> dock = new ArrayList<>();
@@ -147,6 +156,17 @@ final class Config {
             }
             JSONObject cal = j.optJSONObject("calendar");
             if (cal != null) c.calendarUrl = cal.optString("url", "").trim();
+            JSONObject pill = j.optJSONObject("pill");
+            if (pill != null && pill.optBoolean("enabled", true)) {
+                c.pillText = pill.optString("text", c.pillText);
+                JSONArray days = pill.optJSONArray("days");
+                for (int i = 0; days != null && i < days.length(); i++) {
+                    String d = days.optString(i, "").trim().toLowerCase(Locale.ROOT);
+                    for (DayOfWeek w : DayOfWeek.values()) {
+                        if (d.length() >= 3 && w.name().toLowerCase(Locale.ROOT).startsWith(d)) c.pillDays.add(w);
+                    }
+                }
+            }
             JSONArray dock = j.optJSONArray("dock");
             if (dock != null) {
                 c.dock.clear();
@@ -157,6 +177,10 @@ final class Config {
             Log.w(TAG, "bad " + f + ", using defaults", e);
         }
         return c;
+    }
+
+    boolean isPillDay(LocalDate day) {
+        return pillDays.contains(day.getDayOfWeek());
     }
 
     boolean hasWeather() {

@@ -100,6 +100,7 @@ Every field is optional; leave one out and that feature simply switches off.
 | `sleepKey` | `194` | Key code of the remote button for the sleep timer. |
 | `buttons` | `{"193": "com.netflix.ninja"}` | Remote buttons that open an app. |
 | `calendar.url` | `"webcal://p01-caldav.icloud.com/published/2/…"` | A shared calendar on Home: what's left today and tomorrow. On iPhone: Calendar > Calendars > (i) > Public Calendar > Share Link. Anyone with the link can read the calendar. |
+| `pill` | `{"days": ["sun", "tue", "thu"], "text": "Take your pill"}` | A pill reminder on Home on those days: the first line of the agenda, or a small chip top-left without a calendar. `"enabled": false` turns it off. |
 | `dock` | `["com.netflix.ninja", "@home", "@cameras", "@alarm", "@all", "@settings"]` | First-run card order. `@…` are the built-in cards. |
 
 Change settings any time: edit the file and run setup again, or just

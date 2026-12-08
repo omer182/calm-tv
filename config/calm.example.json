@@ -29,6 +29,8 @@
 
   "calendar": { "url": "" },
 
+  "pill": { "days": ["sun", "tue", "thu"], "text": "Take your pill" },
+
   "dock": [
     "com.netflix.ninja",
     "com.google.android.youtube.tv",

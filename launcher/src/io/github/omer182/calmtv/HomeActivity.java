@@ -392,6 +392,8 @@ public class HomeActivity extends Activity {
             if (url.isEmpty()) {
                 agenda = null;
                 applyAgenda();
+                // No calendar to refresh, but the pill reminder still has to follow the day.
+                if (!Config.get(HomeActivity.this).pillDays.isEmpty()) handler.postDelayed(this, AGENDA_REFRESH_MS);
                 return;
             }
             final LocalDate today = agendaToday();
@@ -410,12 +412,15 @@ public class HomeActivity extends Activity {
 
     private void applyAgenda() {
         agendaBox.removeAllViews();
+        LocalDate today = agendaToday();
+        boolean pill = Config.get(this).isPillDay(today);
         if (agenda == null || Config.get(this).calendarUrl.isEmpty()) {
-            agendaBox.setVisibility(View.GONE);
+            // No calendar on screen: on pill days the reminder stands alone as a chip.
             agendaShade.setVisibility(View.GONE);
+            if (pill) agendaBox.addView(pillChip(), new LinearLayout.LayoutParams(-2, -2));
+            agendaBox.setVisibility(pill ? View.VISIBLE : View.GONE);
             return;
         }
-        LocalDate today = agendaToday();
         ZonedDateTime now = ZonedDateTime.now();
         List<Agenda.Event> later = new ArrayList<>();
         List<Agenda.Event> tomorrow = new ArrayList<>();
@@ -424,9 +429,11 @@ public class HomeActivity extends Activity {
             else if (e.day.equals(today.plusDays(1))) tomorrow.add(e);
         }
         // Rows are capped so the agenda always ends above the dock.
-        if (!later.isEmpty()) agendaSection("Later today", later, 2);
+        // On pill days the reminder is the first line of "Later today" and takes one row.
+        if (!later.isEmpty() || pill) agendaSection("Later today", later, 2, pill);
         String day = today.plusDays(1).getDayOfWeek().getDisplayName(java.time.format.TextStyle.FULL, Locale.ENGLISH);
-        agendaSection("Tomorrow · " + day, tomorrow, later.isEmpty() ? 7 : 4);
+        int tomorrowRows = pill ? (later.isEmpty() ? 5 : 3) : (later.isEmpty() ? 7 : 4);
+        agendaSection("Tomorrow · " + day, tomorrow, tomorrowRows, false);
         agendaBox.setVisibility(View.VISIBLE);
         agendaShade.setVisibility(View.VISIBLE);
     }
@@ -439,7 +446,7 @@ public class HomeActivity extends Activity {
         return e.allDay() || e.start.isAfter(now);
     }
 
-    private void agendaSection(String heading, List<Agenda.Event> events, int maxRows) {
+    private void agendaSection(String heading, List<Agenda.Event> events, int maxRows, boolean pill) {
         TextView head = new TextView(this);
         styleText(head, 14, inter(500));
         head.setText(heading.toUpperCase(Locale.ENGLISH));
@@ -447,7 +454,9 @@ public class HomeActivity extends Activity {
         head.setAlpha(0.7f);
         head.setPadding(0, agendaBox.getChildCount() == 0 ? 0 : dp(18), 0, dp(6));
         agendaBox.addView(head);
+        if (pill) agendaBox.addView(pillRow());
         if (events.isEmpty()) {
+            if (pill) return;
             TextView none = new TextView(this);
             styleText(none, 18, inter(400));
             none.setText("Nothing planned");
@@ -488,6 +497,49 @@ public class HomeActivity extends Activity {
             more.setPadding(0, dp(2), 0, 0);
             agendaBox.addView(more);
         }
+    }
+
+    /** The pill reminder as an agenda row: the icon in the time column, the text in a warm tone. */
+    private View pillRow() {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, dp(3), 0, dp(3));
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(R.drawable.ic_pill);
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(26), dp(26));
+        ilp.rightMargin = dp(68 - 26);
+        row.addView(icon, ilp);
+        TextView text = new TextView(this);
+        styleText(text, 18, inter(400));
+        text.setTextColor(0xFFFFD3A8);
+        text.setText(Config.get(this).pillText);
+        text.setSingleLine(true);
+        row.addView(text, new LinearLayout.LayoutParams(0, -2, 1f));
+        return row;
+    }
+
+    /** The pill reminder on its own, when there's no calendar: a soft dark chip. */
+    private View pillChip() {
+        LinearLayout chip = new LinearLayout(this);
+        chip.setOrientation(LinearLayout.HORIZONTAL);
+        chip.setGravity(Gravity.CENTER_VERTICAL);
+        chip.setPadding(dp(12), dp(7), dp(18), dp(7));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(0x59000000);
+        bg.setCornerRadius(dp(999));
+        chip.setBackground(bg);
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(R.drawable.ic_pill);
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(28), dp(28));
+        ilp.rightMargin = dp(10);
+        chip.addView(icon, ilp);
+        TextView text = new TextView(this);
+        styleText(text, 18, inter(400));
+        text.setText(Config.get(this).pillText);
+        text.setSingleLine(true);
+        chip.addView(text);
+        return chip;
     }
 
     private void showGreeting() {
