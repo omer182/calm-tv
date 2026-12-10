@@ -9,7 +9,7 @@
   <a href="https://github.com/omer182/calm-tv/actions/workflows/build.yml"><img src="https://github.com/omer182/calm-tv/actions/workflows/build.yml/badge.svg" alt="build"></a>
   <a href="https://github.com/omer182/calm-tv/releases/latest"><img src="https://img.shields.io/github/v/release/omer182/calm-tv" alt="release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
-  <a href="https://ko-fi.com/omer182"><img src="https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?logo=ko-fi&logoColor=white" alt="Ko-fi"></a>
+  <a href="https://ko-fi.com/riothefirst"><img src="https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?logo=ko-fi&logoColor=white" alt="Ko-fi"></a>
 </p>
 
 <p align="center"><img src="docs/screenshots/02-home.jpg" alt="Calm TV home screen" width="900"></p>
