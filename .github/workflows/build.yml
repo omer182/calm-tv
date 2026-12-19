@@ -1,5 +1,6 @@
-# Builds calm-tv.apk on every push and pull request. Pushing a tag like v0.2.0 also publishes
-# a GitHub release with the signed APK, which setup.ps1 / setup.sh download by default.
+# Builds calm-tv.apk on every push and pull request. A tag like v0.2.0 also attaches the signed
+# APK to its GitHub release, which setup.ps1 / setup.sh download by default. Release with written
+# notes: gh release create v0.2.0 --target main --title "Calm TV v0.2.0" --notes-file notes.md
 #
 # Release signing uses repository secrets (Settings > Secrets and variables > Actions):
 #   CALM_KEYSTORE_BASE64     base64 of the release keystore
@@ -64,4 +65,11 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" launcher/build/calm-tv.apk --title "Calm TV $GITHUB_REF_NAME" --generate-notes
+        # Write the release (with its notes) first: gh release create vX.Y.Z --notes-file notes.md.
+        # This step then only attaches the APK. A bare tag still gets a release, but with no notes.
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" launcher/build/calm-tv.apk --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" launcher/build/calm-tv.apk --title "Calm TV $GITHUB_REF_NAME" --notes ""
+          fi
