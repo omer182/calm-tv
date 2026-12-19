@@ -73,3 +73,18 @@ jobs:
           else
             gh release create "$GITHUB_REF_NAME" launcher/build/calm-tv.apk --title "Calm TV $GITHUB_REF_NAME" --notes ""
           fi
+
+  # On a v* tag: post the release and its written notes to the homeserver's hs-info Telegram chat,
+  # through the shared pipeline (no Docker image here; the APK is attached above).
+  # Needs the repo secret HS_RELEASE_SECRET (the homeserver's .release_hook_secret).
+  announce:
+    needs: apk
+    if: startsWith(github.ref, 'refs/tags/v')
+    uses: omer182/.github/.github/workflows/release.yml@main
+    permissions:
+      contents: write
+      packages: write
+    with:
+      build-image: false
+    secrets:
+      HS_RELEASE_SECRET: ${{ secrets.HS_RELEASE_SECRET }}
