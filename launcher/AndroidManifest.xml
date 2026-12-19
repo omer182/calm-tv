@@ -40,6 +40,10 @@
             android:excludeFromRecents="true"
             android:screenOrientation="landscape" />
         <activity
+            android:name=".CastActivity"
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape" />
+        <activity
             android:name=".CamerasActivity"
             android:excludeFromRecents="true"
             android:screenOrientation="landscape" />

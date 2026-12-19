@@ -52,6 +52,8 @@ before restarting.
   "Sleep in 30 min"; `--ei seconds -1` cancels. Real remote presses must be tested by the person.
 - Cameras (if set up): open the card with them watching; the selected camera should move, and
   OK should show it full screen with sound.
+- Cast card: open it; the subtitle names the TV ("It shows up as …"). If they want iPhone
+  AirPlay, they install AirScreen from the card's button themselves (Play Store, on the TV).
 - Button service running: `adb shell dumpsys accessibility` lists `Calm sleep timer`. If it
   doesn't after an update, a TV restart fixes it (ask first).
 

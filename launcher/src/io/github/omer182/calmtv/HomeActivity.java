@@ -592,8 +592,8 @@ public class HomeActivity extends Activity {
 
     // Built-in cards live in the same order list as apps, under these keys.
     private static final String CARD_HOME = "@home", CARD_CAMERAS = "@cameras", CARD_ALARM = "@alarm", CARD_ALL = "@all",
-            CARD_SETTINGS = "@settings";
-    private static final String[] CARDS = {CARD_HOME, CARD_CAMERAS, CARD_ALARM, CARD_ALL, CARD_SETTINGS};
+            CARD_SETTINGS = "@settings", CARD_CAST = "@cast";
+    private static final String[] CARDS = {CARD_HOME, CARD_CAMERAS, CARD_ALARM, CARD_CAST, CARD_ALL, CARD_SETTINGS};
 
     private void rebuildDock() {
         View focused = getCurrentFocus();
@@ -606,6 +606,7 @@ public class HomeActivity extends Activity {
             if (CARD_HOME.equals(key)) tile = homeTile();
             else if (CARD_CAMERAS.equals(key)) tile = camerasTile();
             else if (CARD_ALARM.equals(key)) tile = alarmTile();
+            else if (CARD_CAST.equals(key)) tile = castTile();
             else if (CARD_ALL.equals(key)) {
                 // Dark glass with a grid of colourful app squares, like an app folder.
                 tile = iconCard(CARD_ALL, "All Apps", new int[]{0xFF3A3A3C, 0xFF1C1C1E}, R.drawable.ic_apps_color, 62, 0,
@@ -733,12 +734,18 @@ public class HomeActivity extends Activity {
             // First run after this change: the old app list, then the built-in cards.
             String apps = prefs.getString("packages", null);
             // First run: the dock from calm.json. It may place the built-in cards too
-            // ("@home", "@cameras", "@alarm", "@all", "@settings"); any it leaves out go at the end.
+            // ("@home", "@cameras", "@alarm", "@cast", "@all", "@settings"); any it leaves out go at the end.
             if (apps == null) list.addAll(Config.get(this).dock);
             else if (!apps.isEmpty()) Collections.addAll(list, apps.split(","));
         }
         // A built-in card can't go missing (they can't be removed, only moved).
-        for (String card : CARDS) if (!list.contains(card)) list.add(card);
+        // A card added in an update goes in just before All Apps, not after Settings.
+        for (String card : CARDS) {
+            if (list.contains(card)) continue;
+            int all = list.indexOf(CARD_ALL);
+            if (all >= 0) list.add(all, card);
+            else list.add(card);
+        }
         return list;
     }
 
@@ -1058,6 +1065,15 @@ public class HomeActivity extends Activity {
         }
         View tile = appleTile(CARD_HOME, warm, R.drawable.ic_home, "Home", subtitle);
         tile.setOnClickListener(v -> launch(new Intent(this, HomeControlActivity.class)));
+        return tile;
+    }
+
+    /** Violet tile with a cast icon; opens the "cast to this TV" screen (AirPlay and Google Cast). */
+    private View castTile() {
+        GradientDrawable violet = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{0xFF3A1C71, 0xFF7B3FA0, 0xFFD76D77});
+        View tile = appleTile(CARD_CAST, violet, R.drawable.ic_cast, "Cast", "AirPlay \u00B7 Google Cast");
+        tile.setOnClickListener(v -> launch(new Intent(this, CastActivity.class)));
         return tile;
     }
 

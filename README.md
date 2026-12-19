@@ -39,7 +39,7 @@ bedroom TV should have had all along. No root, no account, and everything can be
 </tr>
 <tr>
 <td><img src="docs/screenshots/06-all-apps.jpg" alt="All apps"><br><b>All your apps</b> in one grid, and remote buttons (like Netflix) mapped to any app you like.</td>
-<td></td>
+<td><img src="docs/screenshots/11-cast.jpg" alt="Cast"><br><b>Cast card.</b> Put your iPhone (AirPlay), Windows laptop (Chrome / Edge) or any phone app with a Cast button on the TV. The card shows how, step by step, and starts the AirPlay receiver. See <a href="#casting">Casting</a>.</td>
 </tr>
 </table>
 
@@ -102,7 +102,7 @@ Every field is optional; leave one out and that feature simply switches off.
 | `buttons` | `{"193": "com.netflix.ninja"}` | Remote buttons that open an app. |
 | `calendar.url` | `"webcal://p01-caldav.icloud.com/published/2/…"` | A shared calendar on Home: what's left today and tomorrow. On iPhone: Calendar > Calendars > (i) > Public Calendar > Share Link. Anyone with the link can read the calendar. |
 | `pill` | `{"days": ["sun", "tue", "thu"]}` | A small pill icon next to the date on Home on those days, as a reminder. `"enabled": false` turns it off. |
-| `dock` | `["com.netflix.ninja", "@home", "@cameras", "@alarm", "@all", "@settings"]` | First-run card order. `@…` are the built-in cards. |
+| `dock` | `["com.netflix.ninja", "@home", "@cameras", "@alarm", "@cast", "@all", "@settings"]` | First-run card order. `@…` are the built-in cards. |
 
 Change settings any time: edit the file and run setup again, or just
 `adb push config/my-tv.json /sdcard/Android/data/io.github.omer182.calmtv/files/calm.json`.
@@ -170,6 +170,32 @@ Tips:
       - ffmpeg:kids_cam#audio=opus
   ```
 - **Privacy:** go2rtc has no password by default. Keep it on your home network.
+
+## Casting
+
+The **Cast** card shows how to put a phone or laptop on the TV, using the TV's own name.
+
+- **Google Cast** is built into most Android TVs (the Xiaomi Mi TV included), so nothing to install:
+  - Windows / Mac: in Chrome, ⋮ → **Cast…** (Edge: … → More tools → **Cast media to device**)
+    → pick the TV. *Sources → Cast screen* mirrors the whole desktop, with sound on the TV.
+  - iPhone and Android: the Cast icon in YouTube, Netflix, Spotify, Plex and so on.
+- **AirPlay** (iPhone screen mirroring, the AirPlay icon in apps) needs a receiver app. The card
+  uses [AirScreen](https://play.google.com/store/apps/details?id=com.ionitech.airscreen): its
+  button opens the Play Store page the first time and starts the receiver after that. In
+  AirScreen's settings, turn on starting at boot so the TV is always ready for AirPlay.
+- Windows' own *Cast* (Win + K) uses Miracast, which most Android TVs don't support; use Chrome or
+  Edge instead.
+
+Phones and laptops must be on the same Wi-Fi as the TV.
+
+The name the TV shows up under is its device name (Settings → Device Preferences → About →
+Device name); the card reads it from there.
+
+If the TV doesn't show up:
+- Check the phone or laptop is on the same network, not a guest Wi-Fi (guest networks usually
+  block devices from seeing each other).
+- AirPlay: open the Cast card and start the receiver; AirScreen has to be running.
+- After an update the card lands just before All Apps; hold OK on it to move it.
 
 ## Debloat (optional)
 
